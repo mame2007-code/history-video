@@ -1,0 +1,16 @@
+{
+  "name": "ニュースがわかる歴史講座",
+  "short_name": "歴史講座",
+  "description": "今のニュースや議論の背景にある歴史を、写真・ナレーション・4択クイズで学ぶ全16講の動画講座",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10202e",
+  "theme_color": "#10202e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
