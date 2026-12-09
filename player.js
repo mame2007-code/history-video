@@ -98,6 +98,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
     });
   }
   function speak(text) {
+    if (!/[\p{L}\p{N}]/u.test(text)) return Promise.resolve();
     const url = state.voiceOn ? recorded(text) : null;
     if (url) return playFile(url, estimate(text)).catch(() => speakTTS(text));
     return speakTTS(text);
