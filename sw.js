@@ -1,5 +1,5 @@
 // 歴史講座 service worker: オンライン時は常に最新を取得し、圏外ではキャッシュから表示する（写真は Wikimedia から直接読むので対象外）
-const CACHE = 'history-video-v1';
+const CACHE = 'history-video-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,8 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/audio/')) return; // 音声はブラウザのキャッシュに任せる
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

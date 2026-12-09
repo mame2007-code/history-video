@@ -4969,6 +4969,23 @@ window.EPISODES.n16 = {
 
 </script>
 <script>
+// 読み上げ音声ファイルの名前を決める（player.js と tools/dump.js で共用）
+(function (root) {
+  function norm(s) { return String(s).replace(/\{([^|}]+)\|([^}]+)\}/g, "$2").trim(); }
+  function key(s) { // cyrb53: 53ビットのハッシュを base36 で
+    const str = norm(s); let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  const api = { norm: norm, key: key };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AudioKey = api;
+})(this);
+
+window.AUDIO_KEYS = new Set("102d3okozv 103ktiwwqm6 1074263ks5i 1081qsvfxds 108g10z27sx 10b1czrx2jw 10c1o60idx7 10ixka4mm8 10lpzom3xxb 10m9osz4h06 10myz408q4d 10nsojxoh3w 10omio1075q 10pqdnzydzn 10sgjubyojx 10vfpcxv162 10x72g4npg1 10xiu2n7kq1 10xy00r6nap 10zv1nfyi1g 110nslgjeoa 113ywupposg 1147hihhyur 11569wodxs8 119yy03azsw 11dhts80wtf 11g0doddeab 11giylqjkvv 11hh9gsjok1 11jnjx6okpu 11p6ole7nef 11qm80adklb 11rhifimyk0 11suiyf7rc1 11sz7olqi35 11uosm5bqn8 11x0sw1v4ln 11zngkjwe0x 1204k4tijho 120p0dwmcmu 121mqzcy0in 121xrm77bwt 1233mhxtt16 1237j0qumlg 1239dfai0qh 123nxgfr9ay 127zefyoz4x 12hefhbbkzc 12k7gkyj62a 12lm2833rj5 12m2kz8eesc 12ojozzns6t 12p84nzpznj 12qspsoljf0 12s08d860q1 12vlxlp441j 12wfrwy9t6z 12z6nr6ibcg 13azqazwfqo 13cgllrk23o 13ebq9gxgpz 13egsoujjit 13hl37y99rb 13j4cl0dx43 13kfsmfqaa0 13kglkgvfi5 13ld6gtgr9r 13njc3ynsmp 13o5s511n68 13q055dtnxc 13rbjq35pw3 13zfj1fec7d 142bisw1yuo 148a0bzrgc3 148bged2zh7 14j114nb8fo 14p202dsily 14upihglbkm 14xp5derkue 151pjzvctgp 151ubvlmwo1 153a9gdut5z 153eca98egw 1540kygpbi 157ewy71gwd 157fzrv0xns 15ao0oxc6d2 15cxvbxk3lj 15fblrxxwa0 15fjq2r5f3p 15fkznc3bfo 15j122o9drj 15kcr6jxh8a 15mb1cdxtdx 15q4x3o6o2e 15tz4p71ude 15vhkboxw83 15w2xf16yfc 15x5ocsluxl 15xfdckbvn9 15xlchkcjuy 15z4evrooui 1625z0uzc6v 162a96npoqq 164t6sqy0yk 165e5rt04d9 165zlhdzv10 167xz0jq5xu 168fv6ktnao 16ankkxkqo2 16ehj21rj8c 16meng2f90j 16mhmxjpg8h 16u4mz2t013 16uw5j1uri7 16vo106opc2 16xupbsqrrh 16ypdy9gzjz 170rwprm18y 1794agwmew2 179y8v1aqq 17d3oh24t1z 17ezfylpb46 17j9tdd12jl 17km0bzqf9e 17ktet1lq4h 17o3nj0l2nc 17obyhtqm1h 17vjsuyk80t 17xx686tjo9 17ztswqegqb 188lp19ixln 18987o3jjy2 18gf075g1di 18jglu3fdfi 18jhrgy0mgq 18ndzt47q3m 18olnviwtv8 18po7i56jo1 18qjftxli76 18rf4rcyvxv 18t5jbd8ya0 18wb0rsd8gh 190014h5pi4 191bt1vescx 191yqowh1zw 195nl9dfmtp 195tk7sicc2 199c5s91567 19h9zonfyu7 19i55ib663k 19j4v1tagvj 19mqr5zp6my 19t26kccrum 19uo4jofbwd 19vgznp1qs 19wrpmbgkmj 19xhtg0nz7b 19xngqmzetg 1a094ru06b2 1a2911if7j2 1a30n888gow 1a44w9jp7xa 1a7y3k88qhk 1aa6hq2jn9x 1adetzrd2o9 1adit1t5zwd 1afl748n4xs 1aftjgaiso8 1ahdqnv01cz 1ajar8e39pd 1akvqkfkwod 1amckvukund 1aoxuiiif4 1apbp63m5lm 1awa7kyanfy 1ayfvrycrou 1b0obbysa3j 1b20yxla8t8 1b2fa9hao8g 1b523ectzsi 1b620bk4isl 1b73mxjjsfv 1bgdm24ow3i 1bi7l9th0gh 1bm3mw1lwm6 1bntq9abaml 1bonnfh7blp 1bpl328r3xe 1bwwaogmp9d 1bz5rt8xu7n 1c0acoctugo 1c0w5cib2oe 1c55va6i57n 1c5b3qy59u1 1c5h39c2jz9 1c8luoonhl6 1c9xpjj5tjb 1cacl356qxz 1cfvuakru8l 1cis92i3trq 1cp0o5vawdf 1cu37h54svh 1d072s03epw 1d09ujzood7 1d0gnotzsb8 1d3uwr1xn2g 1d6qszd356 1d9onvnbdsb 1da0ti3bjqp 1dbx32czdvq 1de9pgcsdrk 1diotzblida 1dn3h24cag5 1dn4depprjx 1doacmare00 1dptnwrablx 1dvcvl0mmaj 1e1v83eg48s 1e29ibtd9pf 1e3gy1dnmps 1e6ej1qw71r 1e6r20214vp 1e7193bupab 1e8u9bhdrnf 1ebzqyj1t17 1ehx5sjdews 1eidbkaymer 1eigh8jttz4 1eiyjbk7l53 1ej0y7az1bl 1ejfwlrso3w 1el8mybucyb 1en69jqolk2 1eof5wdavkm 1epfroxjdwb 1epsb01mg9k 1eqlfx0vl6f 1eqm4r4l8vk 1etl47solri 1ev2tqj04jw 1ex2ecr6xno 1f2hyg4djvb 1f2o5znohzr 1f6f32wp7f4 1f7gv7i9ghw 1f94e5xyqgw 1f9a8rbz5fw 1fc2maypa4p 1fc66pv3ltt 1fhlzg3sjki 1fihc50k6dq 1fiooy5ktb4 1fjktwbbuay 1fpx08mh4su 1fslpmcle0z 1fvyistq42m 1fxl0u4hc38 1g2zjpk6x4h 1g899dabxiv 1g8xahlf5no 1ga6k6tf8iu 1gbaahu8whm 1gdg7p1o76n 1gesmzhvt7m 1gj3wadq0xg 1gjpeizetno 1gn3y5pwxpr 1grl5ylv34b 1grw39kduzk 1gse15bumu5 1gw4dt8nkvk 1gx5qdjw1b5 1h2x6gtolfy 1h4eqbl1yin 1h4t1qe7hyb 1h61u2yn672 1h73ys5fdi3 1h7rducou79 1hh9ioyyt08 1hpnmdqf5b3 1htimkn4bil 1hzduk9qqg8 1i1sdb1vj3w 1i3b431jm45 1i79jgsv3ep 1iabhn9sg2d 1igc0tk1ob7 1iggmg8543y 1irrhazldil 1is1hntlkal 1iway4wwgkx 1ix3kp45b49 1j0q098zj5m 1j1qa62vofl 1j4i22jleba 1j70w6psj1i 1jfn1eue1bu 1jgl5uc3tzt 1jgugmd88r6 1jl174cowgo 1jl3u221687 1jlu8omdl9d 1jpthx2tf43 1jqrq8omj8r 1jre0hx11mf 1juoeiap1q1 1jwv7mz8hef 1jy7nawkurn 1jzg0lfbe0q 1k06z0ujpkm 1k0oh5d6qg 1k4xtnuab0q 1k80y73edp4 1kaawn54r67 1kbf66pjxls 1kdobvr61iv 1kel0i06yx 1kfove7uz9v 1kh4kfmgd4s 1kksqpnz27c 1ks1veshvwy 1kt9xunv709 1kumrb0fva2 1kumwf0ao5g 1kupfsaussn 1kzyieqcr5v 1l0rc5s98e4 1l16hzqzl7p 1l6nxdhrmzp 1l6vth0dsvo 1lb3h51so74 1leksvq5g0h 1lf5w8sdtlw 1ljfzwp11no 1lkylhwm3xl 1lrcz7hm7i1 1lsgwerhm9o 1lu5pwdxk2u 1lvtn1na5gt 1ly12vfn80v 1lynirtfcg4 1m1ozhjxh3n 1m5aurhn35w 1m89o6vdqey 1m8u8e4ec5h 1m9wd5b9uxo 1mctz7mzcb4 1md8eew0a1v 1mjk1imkecy 1ml4obpjio 1mmozzbfafo 1mr2ddgqiyh 1mrglfgoafx 1msh88ce104 1mx2wo3pamp 1mxfkudf781 1mz1cjo4l3g 1n2n9f0qejp 1n2txzbi1kw 1n4cnbgy3w4 1n7rj01wove 1ncyzdex63b 1ni15pe13q6 1njqec6houa 1nnravzeeif 1nqy9qsuqg4 1nsam6lfdpk 1nt7bkcg3d7 1nxbh1b6x1o 1ny66ycopiw 1o1hszm2r4b 1o2btn3421u 1o31axe693e 1o31pfvaz8d 1o3wb9gfz34 1o45d56tn07 1o4uqif8515 1o7h6kkeio 1o80m7tobbp 1od43k11z0j 1odlzej81nk 1oe2dd82jsw 1oetty2fwav 1oig77nr07a 1oo8otpg7gk 1os2945hn81 1osqtlh9gw8 1otgzrbbd6u 1otm7zc4khj 1p165tn6sfm 1p26aw8fwyy 1p3r48fkb0o 1p5y77r8j52 1p9gvejwhl9 1pbp5of1wop 1pi1ungic0w 1pj6qm0yy7l 1pjoyut9f7z 1po4gy2628d 1pqz5ugep3a 1pt8dkm2ntv 1ptf65cmspy 1pwvhgwmy1s 1q25zcwsoiw 1q3a8o03cxs 1q6x4h4ceqt 1q7hkuoz491 1q7rkhmyafw 1q8yeskeuuc 1q9jb5kkuye 1qaq87c6uog 1qfep15nj9l 1qfl9m4ivej 1qkmbg41038 1qlpmpnefvl 1qm6ubt69sz 1qn9xbq8cbj 1qnmrm1luxa 1qou7g1e9j2 1qtgrflhu14 1qxobo0usac 1r2di96ti1k 1r5ysye8z1u 1r6pepij985 1radznfvd0b 1rbwmhrvy3s 1rd31n7bc1k 1req1zzxbob 1rggrij7im7 1ri2p40zvn1 1rj9xdz3hen 1rjsk8h7lwc 1rrrm2ef41g 1rs1rjpan1u 1rv57md7rnz 1rw2kf0m7hi 1rwouht9vdv 1s45zpwqmfz 1sb2uoazmw1 1sbt7sj3jkc 1scw0a4faxf 1sdfp2adpf0 1se08fj460u 1se3feybug0 1secu1yr9w6 1sf0sy4qa3k 1sil7ovoxum 1sm4h95of3s 1sm8yl49tu7 1snqu8ir6f2 1sweb7psqp2 1t13l5cu8cd 1t1brqqjhaz 1t2cm8ajygb 1t4q2k2z32u 1t5lful8gke 1t5vsj4u8tj 1t60ld6jofy 1t66snt0l22 1t9jl7dihzt 1tbgtyna77z 1tcmrul90bt 1tcxo3r8k91 1terdlpsc4t 1tfu6xupm4d 1tjw4nxxswn 1tkxeb7f4ww 1tr7wnaywhg 1ts0cjq09qn 1tz5ccmobm2 1u1fd8ka1r8 1u2s5xz11by 1u3bfkhp1f4 1u7iw6fw4am 1u7ofl10slb 1u8vsezvjdq 1u980mp5p31 1uc2jz86slw 1ued9y796p7 1ugg6p78ug7 1uhd7u233rs 1un2e9olx6 1uot3g324n6 1uscqbaro7t 1uthtldkxe 1uw8pnwantt 1uwccbfh8go 1uwolvqwhew 1ux8ue1suzq 1uxp8h403cv 1v044euc4mo 1v04u1sw0ow 1v1ah0enlyf 1v1nmwbk86h 1v5ps5c7dfa 1v79knvu2hc 1vctno0g5ch 1ve82h5tjp6 1vhbgvk8b76 1vhegvzkv1o 1vitqf75v3y 1vmg56dcwtt 1vnhmiuwjpa 1voebcisys 1vq0mwu8dez 1vq1sr2pwjs 1vtyz9m5z63 1vx8rq14x2v 1vz2s66afdv 1vzsttqn9e5 1w08oufyuzi 1w1l1ge2tk0 1w3xfjpyzup 1w4997kzdvp 1w56qhvac6p 1w6bchtdtln 1w7zpknxp2r 1w9mfebw742 1wd34ltai32 1wdcj5je7gr 1wiu1hvjizf 1wjmv8g2sna 1wmevgjof1r 1wmjsnp79bx 1ws0y44omj8 1ws4lpiduvn 1wt9a6nzncf 1wwd8hc6887 1wx518vb53p 1wz10rzvyza 1wz8733261f 1x0e3h6apyt 1x21kg1r5b1 1x42y8d8ot4 1x6z9bgh84d 1xb6ydybpxm 1xhd721id4b 1xijq82fy9u 1xln3hdfnnn 1xnec2hu7iy 1xx64atytwe 1xxc7eks3ed 1y1g2p17e2a 1y2p9ouhhb9 1y3k1gix6d2 1y3v21pywpf 1y4lbb7cr89 1y54rdp36nk 1y86de74vly 1y9t3v639au 1ya9wxkc00r 1ybjonoizj4 1ydktxyay5t 1yeuksz9y7k 1yfyyofeiz2 1yhxhi7vq7v 1yhz9sqr6ne 1ymnd28yj8x 1ymrw5jmxoh 1ymtpqh3ir 1ynyw7w2k9e 1yvi7nzr159 1yvvvti67ha 1yw2xxl9nhv 1yxdodsq4sh 1yyedp2lumw 1yztmn3cyfx 1z1cygcndg6 1z2ctv6f3il 1z6ev7y7l0r 1z6nnfco0cu 1z6uip3kazp 1z8xgw1k3y1 1z9wj1h22e7 1zbl1haiyne 1zfaomwuzvj 1zhu1hnkf8d 1zkkh54rhfs 1zlyek3dylg 1zmslochwqs 1zoar85cxzv 1zp2nxeixh4 1zqtiefufpp 1zr84a6iyiq 1zshayjxwdy 1zu2on9gfgd 1zw2qaj36td 1zy5vswx6et 1zzvvtx1dnm 2010qsdbjxt 20222gzke33 202rmyly2g1 206olqfg2ig 208eqmzzoiu 20av4h2egak 20bmjwwr1h7 20c3ca8gpy5 20eiic3b8qn 20g9kt3h703 20gqac6kskq 20k27oouwh5 20m08n3e9m4 20nu3swccpl 20qq4ilk9vu 20rwkm92d82 20w37fum81u 20wdpq0xdyo 20wqvni8yzn 20x9q9ubfsm 210cfyntl4s 212w86za3th 2137jw3ggnq 213eyjt0lk0 216ikte2i28 219deq7gapv 21f5h3hgyo6 21gh7cv6skk 21hezhwygwf 21ig127t0f 21k8dqt3k5c 21lgihzn0b2 21qoaih2p0n 21v51r1r5l7 21x381iv6sj 222r2lpn45x 223i8n2llvv 22h7z2lhrga 22hj1h3wt3e 22hwz0rusgb 22j4wa94ufi 22lizi14afp 22maiteasmq 22nctkwxj4x 22p2fwvhtd9 22rfex3m2fi 22rnk6uqb9y 22s3k6hbdhw 22srme1gyod 22tdhxkwr5i 22tty4hbux0 22uo2i7tjo 22vr6fl081i 23507c4tb85 237bkdj86v3 237oscht4su 2391aenedrw 23buuteik3u 23ec79f8eyu 23fa5g2s8t1 23kjo5gm8ei 23lfvoz0bcy 23m6m7iic5r 23qibreh9qf 23rydtdaw02 23xzvc8mjny 23zbz4956bp 240l66yabif 2464vj7r5zi 248v7j8bmq7 24aul9xkxfv 24b85n06kz7 24f0rv99ytv 24f189a4c9o 24lbrvh4p62 24lt0av4qnc 24m06c03q3f 24mhkz2knuo 24nzlwnqxtp 24ox9xiu7c9 24px132c2b3 24q5ultu0tn 24qv1k9b48e 24s3cgkelw 24tinzgwlj4 24tzl2go69l 24ucnbsmh76 251zeh7s2oj 254cyu9al01 257myqtev4p 25d2gb222wt 25d69x389me 25esq0pu0w4 25h22upm0hm 25h4iufn0r 25iocirlzut 25juqgwmv61 25p02irig5d 25pl1av5f97 25q4zh8owx9 25s25qm7lrl 25w2rvp8lsc 25w49k621vi 25w6pb0vk5r 25wgass1h3o 260qt8sdlvb 2624qx01esu 2646kuy3pb1 265gngh0zbm 265xmt5s1bp 268wjt8ktfe 26k0qcf909r 26kwaoiuys6 26kxhslbrea 26nm76xwmf8 26o8ocf7c6c 26p0po1ymc6 26p336392z2 26qui7bssvo 26s8hd7v68d 26vsd03lla9 26wqy0asxnk 26x2nzvma8f 2733e02gtev 274ckhbzmyv 275u9nlzmxh 2773q3fuoi9 278o21jpolj 278tuceyhgw 2792gfagxd5 279mw7k1lwe 27cuzecdtvv 27dhkmsah43 27es4ympkdd 27eyqenhg0t 27hwovgt196 27hzrt8nder 27hzus99c7n 27i4nxpwqv6 27ikygtxra 27m7ac0tqxn 27omouzcvw3 27or7v9cno6 27qrcmxfbib 27rbw6voz6x 27sj7syd196 27ss2h0f3dx 27uduugnpf0 27y6pjw0ji7 27yosw0jskd 280w1k897u9 2835cak7854 285jrlb5gl4 28fk2hopc1l 28i2bb1pdej 28ix50808dd 28m5rtqr3wf 28nqjbahbq0 28qhmd5hf3c 28tzkm0grbp 291mxoqr53x 292eqmbh3yj 293kzkr1v6l 298r38y30if 29ae46ete47 29by83hf6ye 29dmxnhflin 29efy0mx0cl 29ej28lew7n 29f1plcj1c2 29hxbv0a5rk 29ju0c96z2q 29kkb0o0ewx 29nw5d8ucgh 29o08y7go3x 29oxcy2ojt5 29qmekzqc43 29rfkvfzga1 29rjfczgriq 29s4hdeg9bi 29wg2ve6024 29yk5f0wtco 2a24pmvelb1 2a26seq5b2t 2a96ygbt4p6 2a9fcqxbopr 2afe2lsbfvs 2aijyu7qwgd 2ajpsazvsqq 2aoyzln5hfb 2ar8apbxhhx 2asd156o2va 2au3beieji 2awuekw5m9d 2ayk6jlamwy 2azaj9uq233 2b2gfkievdx 2b39evz62nh 2b48lzysbl 2b4fqac2eg4 2b6l9bkp4sm 2b8bkqoh4jm 2bbv8x36cxg 2bcn4igexuh 2bdx8alons5 2be8ezyjb92 2begupv42f8 2bgyjtbbh2g 2bhqy47z0j4 2bhtibd32nn 2bk69jh6krg 2bq8ppqygbw 2bse113p05w 2bvj1kkz606 2bz1p1zu141 2c0802i9rzc 2c3pvxbidfg 2c3z5hlaoo4 2c4njklo5nm 2c4nuy9rruc 2c971ktpnav 2cbyw4eh8yu 2cf1wxxsm1v 2cgffvq76jk 2cmbda3nzmd 2cmmopqbfcr 2cricmwt7k0 2ctw7a6vyw8 2cvvmcjrfs7 2cx71mzjo2n 2cxk2therx4 2czzkaay7y7 2d3pgmpvxwh 2dc8snwpeqy 2dnjzcea11i 2doaqtwqj45 2dpfj1bt2fz 2dpurufnehy 2dv04l3emv1 2dxxewybx5t 2dyxgs23fyt 2dyy8bnbwyj 2dzped4i5lf 2dzsrrnai2p 2e10wsuzdwp 2e4206myhc3 2e4yvuxirev 2e5jz0aciqc 2ee9lhc48ow 2egqmqozxv4 2eh9pok7z9q 2eheot0iyb3 2ej2ovf3b5i 2eklngoaam6 2elgv9imjrc 2ell3oibb8m 2ep3usneyln 2eqqx0gcgmx 2es6b47ja8x 2etpzi9j3yj 2evdofu1uc7 2evnio05bak 2evs6lbsvde 2ewlyzzeq04 2ey1tes6t4a 2f0aq22uqk 2f0tzcvfsl9 2fd65ep3hfc 2fe6v04si1a 2fi8y6l3m9k 2fl1ro0dlbx 2fljgupex7c 2fx1owdha73 2fyj2xwdlr2 2g01epig28a 2g0esbmd9zc 2g0sms1rc9e 2g1xnc89r7a 2g2rqvc1360 2g5go5l7pse 2gdi0jis4eq 2gjx3ygj2ab 2gk4w9b4u41 2gkrnrlhqyp 2gl9x1nct47 2gneguzrmjh 2gnhqh60rcp 2i6orw233k 2szcvurg13 2x7z5je3bi 3003xxw4pg 31xe291vsx 32frvkzhf6 32u5xfbhv4 33w6zziqwo 357fhgx8di 3fdd3756dm 3gl85867k 3hc6ugskgx 3j6f36y7z0 3m2qcxwk75 3paqz9etkh 3r4h9nvae8 3rs9851zjd 3x654k3bp0 3zc10mjxyy 429439m70w 435sxwbfr3 44q11zz2xa 44y5ti66r3 480rqilhm6 49809xz9oe 4d62cag041 4drjv01gl 4hm6tob54j 4hmjsju76d 4i5jva1lh0 4jmbiabvhc 4mfggypkv1 4nnkdf9s15 4nt3v26c52 4u69gcifv 4ubss7rp93 4uuv71wsb0 4xc760rbc1 4yd6aimluj 51vo1otkin 52hl0kb448 536o3c3552 53ohwn8qr0 54yj3lnxni 57obbro59p 5ar84u6s57 5depmkx3r5 5djmgk3eqh 5fn1zqwlgk 5frywchhq2 5gqeo5q9fb 5hlb75zrt4 5kufbukb7q 5ms407ijl7 5o6qqja654 5o89en8nnq 5q7v3ntexu 5qpnfxp7hu 5rx5njkw82 5tgoibzayo 5ugg6cu5g6 61afblj428 63h11e1ynj 64tr6y21ok 64vlndyplq 65shi6ht0a 681ptfybvt 69mh33vy6i 6comjngdcx 6lagddytyz 6mljv076by 6mpgh8jph7 6w643qtm2b 6xm56lbj7q 6z29vri9y5 6zow2ti7x6 70m3tsk73v 711eef167o 715nl23ap2 7663ht0mfe 7716dreitg 7c0bp03x11 7foth75isb 7ig9qw7rcd 7j08iov2l8 7jwf7yg9ou 7r42c3rtaf 7rgttl3t2i 7rknyiimu3 7stumw5mm5 7ton4oap2d 7u5bnszlmm 7ywoolt3tf 844o4vduyn 84bdif7vj9 86b264vkol 86uh8oubty 89ve1ucll3 8cjwukxbm5 8ewrl06w7p 8j1e0m19t6 8n2ztuh2tn 8p6mky276d 8r19yp3s0m 8u601falr3 8uqf1nhgmn 8xipxm7fgw 8xllqn632h 8y5qf2y5w3 91h6fc0cyq 91hx4thkbm 93vuwvh3kw 93zbb3v2ig 96i0n2ajt2 96yjrvp565 99konn001h 9al79vdjyd 9bm0o1epxd 9cj5vgm7sh 9d7i2nhfz3 9e4qbbrame 9hmtryezth 9ibni87l06 9k5mcfqyhb 9km5sib8tv 9mlg3regm3 9s6xlkwplv 9uqnf4vhe1 9x361ivrys 9x43lqrrk9 9x44bks8gi 9zragjuogm 9zy5nq0cjd a0augh9bld a2mgsjyhkf a4dfpisygu a95cbberrk aaufautptr agor4cg83o ah1nm6xifz ahqfzz66jv ahqucl9p9r aih3b45p9q anebivgtd2 aoja36ayg auaz6lgnog augcbdd2gp auz5y895v6 aw8myl6qls awnn1kdmyr b0qo78ovk4 b2ar2bnipw b3kabpi36q b8hccylip0 banirsuf50 bfh5kj1e6c bgfay8wajo bh82vx5jhj bioyvkeprw blde0jw95q bmi94pyt6z bms4hoeav bs3odiwjtd bt9t4eoc1 btkfnivl5o bz5mginyce c0dk1q4kvl c1v9ecdkec c3qoac8l77 c4ulrgqzjx c4vwvczcg1 c8bc4el1iz cdl1y0yk0t ce21s8gwji cjchlws43b cksz3fmfj7 col3sr5u1i csov0dh9q ctpaubwaio cvh48cjdi cvn5qm68yl cvvagy0tpo cypfupif7r d20d59xju7 d4r20opwgj d6gvjvqupt d9jx0u2k4g dajkzvyt2h dbs2qtakzz ddi6w5ngwe ddqetomn39 dk3yw3i27p dn5533f1l9 dsn289hjk0 dthh7sfbyt dtx66w4x7v dvku0xyh1 dynhyloid5 dzdfogbqsh e1kvn8yo84 e25o04i6vp e4tunv0bdb e6p2rubjfk e7zrxe732g e964wm13b6 ebcz1w10tj ebhrnr9gz7 ee7zi9s3qg eeioc3kour efist7jvh7 eft8u3k4wv ej28n712be ejvmkb35wf enf05ij9td eqw4eykarn ericwudpwk ese6hldjhi ewiwgd8e1f ewztmy2yub f02mh4znu8 f1suwwgbzg f6c6qosya8 f6j4d3tbhm f9cuqwc3h2 fb5jov1x6e fbfm9vl01t fin8vsa5cr fspmgw54jv fub9kydxwq fujgkjhbys fw5gliv8ho fyhsg11akt g16a1gayh0 g1ymamrvl5 g5pk92ftzj g8dzikysb4 g8jdlj3bal gbxeu3x636 gd2xx7w7mi gg2ieo2rn1 ggvugcr2ew glraoynvvb gnp850ujcm gsgl7gkkw1 gsqesd2zjx gsz7isv2gr gtjmgj2ijd gu12pyb3b7 gvn9xjbxbg gwe3go7rq4 gwlcpuaalc gxu04zy6mg h1udcghf7l h5kbsj2sr8 h5z6j01gc3 h6zpxnit9z h7xp4zqbgy h8n2yv2rq8 ha8e4akl94 ha90dpc81p hd6op7ufsw hf22qlzjxw hfqnant7pe hhzwb899y2 hiekyx9ybo hjvi8qt4u3 hk8b2g54xt hlb228mu1 hlm9jggj1q hoecd2gsi5 htjbjrlig9 hz6gnvpyft i0vb94esc8 i2jqrkmw6y i4u47ua2en idx9jwmau5 ifblbduh31 ig0gb6fbq8 ihbq73dzt5 iiyqe6edw4 ijmcgdfw2z ipckx6jkp0 ipcr7jnro7 is857na1ug isiaxvlfjk ismln140ov isnf08daya itdq0vzwrf ivpi4oy8v2 j0s7kr80k j24bka1pw3 j2sbnxuwii j4cb02xd6r j8ktuwr8s0 j9gs7mcrhf j9mn5oe3cs j9whez08k7 jdakutii55 jitwqj7q5s jiuimqr4lk jjvlnwto9p jkkt0kmzxh jp4gemjfr jqn4nsf1q jrz9oie2p8 js298m9v4l jy2jklyl5y jzltxnbilh jzt0h76zv9 k3j0rwv1di k6euo8zd47 k6i5i4bwmr k7jjroq50u k9pdzmqnou kai9pekyoz kgqkbt6jd kgvbk5vdb0 kjt6oz8igf kk12fr248t klhqnhpdzx ko7ytqk41q kyf0y7c2go l029z8mamo l2ao98mqru l2qhob1x60 l3b9o81pal l4quiwkrph l6nnsdx11d l9gmef2o9p lbq644yc83 lgznzaerzv lh6q0azbh4 lh7lytlxkl litjm5u1m lmadp569uw lnllwsotzy lnq6hsxflh lol0fe80xr m08kikyx6p m0jk3v1u8y m472kl0o3r m4oimnzawi m4uq2id94t m5h5rpwn48 ma06cwz3n9 mat53za2jr mdok8mo1r7 miveuv91d6 ml2pwn3rd mo9q1u9b71 mpqthognjh mqyx3s4j6f ms68w3h9wr msn0ml3deu mt2q7onak7 mw9xf1di1s myqzz33z9x n2w9kvqsm9 n4rnh4vdnx n4xhy3cuo2 n7kuanq5vz n9kq6e2151 nd49pbimgs nftburekfp nfu5z9d8n9 nfwchaw8r3 nh5rv5dd8g njpnzp4s8w nk4fnn9uw1 nxa2k1ewsf nzxmu506en o0fvrlj5pg o0nu80jmlp o1nmy478tp o28o3sir5r o2zxi441dx o6zs0yxnwk ognrn4sc9b ohvirzvu2x oqpitksy26 osgdcqsj0s ot40u4zxt4 ot4ru8x3zy oxrywtyww1 p299fxpnyd p3636wxx3r p40y72gk4u p5t7w25tn0 pcaf02ikec pcmjdwg2m6 pdxyosqpv2 pki9qibsb7 pksblbrk4j pl7aa78w8m pp39s0ppmz ppn7fqvzpc psfnirrqs8 pw0zfa68nu q1vtyas19m q21hoc6igw q4w35mr7rz q4x7pun1vt q5x8qqfbg3 q90a02v9hy q92t3sa2 qahiw2d7ul qb9walhph2 qckoz43xje qgnot4x27y qhvtt021p2 qk2c6rfyzy qnep030cx4 qp314s1c73 qr3y903b8s quzsz58mlm qwmqx95mvu qx5pjob767 qxb56jtk0x qy96215sdw qzwtqvtbd0 r0jw79udhn r1rdqdh9yt r3ruw7ftvy rbzhcvym0l rdzc48dvn rh5pu80wmg rhy910tph1 ri7zohk3t6 rinoz14d6m rkmg1pny65 rkyp0mz246 rlvido0sfm rnhunja7nz rowpdt064c rrksr8g0a rrtzgl6tt7 rwpdajhrc9 rwuybja6ko rxxgzntbp s08oc4ooe5 s8qhgb542b s9jmkokl2d sa4xehhtje sf6vz5nt04 sk1nwf5k10 smfh81g9gv spspyot9xu sucwks2w09 symxxbr461 t1v4nxduh6 t2mgzsdktr t5kgwrbsj7 t77nwdnc1w t7cj8tb9np t7hzvoc9jr ta47t49rhi ta4xjuxtoh tcvk32tud9 tdk33eu9e7 tdkwgz2sdb tf7si2smku thaele44gj thtm4fvble tiv7jyjmii tkomrz3fnu tn2p4mqzfk tqz8e0brnv tuo5wvqchu tvij6drslf tvvlyhn8av tvx1lkc8el twewkmw14w txdtl7n41x txkf79wrpn ty2h64gdcu tzx8rc3e9e u413tx87u9 uamb421wq3 uapo4z45s ubu2m592y9 ue9oo6fv89 ug8plpj6qm ugri1u7zhx uklkfgkw03 ulxihjts52 unlwwsm5m0 uow68e8muy upj63202gh upxjfvxjw5 uqcy307en3 uqizv38o28 ut1jq4n2tq uu3vwq6dvw ux4cs8snwe uypnzmn8z2 v0aib17e8e v1l85ltdgj v4p6knqyp8 v7tmrzqa9e v8cimppy33 v94umt4gm6 vdcdzr1c95 vdhhwn5a09 vdrmdym08c vex0i9zql8 vskl5kvjw8 vuyvaztfv7 w1s7ksg1i3 w3eo34anq5 w6q9x71y4k w7fcd8z7xn w8t37hend5 w9kkftye44 w9pci463ie wa4y61icm7 wazy8cklkl wf9effhtm3 wkl5l6jjow wlmfds0hw6 wlrbqbvwp0 wnfa4mtgr2 wp4w2c85ge wpfn4l47q1 wt6b87054w wu4mpomsp1 wueill0pq5 wvu0y9a4aa x2uv0hdmed x4b4mh53ys x66fukla5f x9hiz9r0us xb03br0twm xcnwjl4zjg xg03cr1kf xlvb5r441j xn56tmey0x xrvaezjdk4 xt91cgo5vk xwt5now802 y6ox69fcmi yf2focfkg5 yf55z12da6 yhcqaiclj8 yisqgvb95u yn47hxf7o9 yqoxi09zzl yscepw74nu ywiw4nvtns yy2wlpq7x4 z3l42br7xx z56koi850w z8lablzl2y zaw7ntzyhj zbt2bd5ao3 ze05t3ha0g ze17n51v0g zk6ir2uv8p zkbqsm1cfi zkmt4x4yt8 zlsddbixcr zpfkuty8dn zq07s5opry zqlggepkfp zsnd81812q zt35ht6nkk zzreivjzii".split(' ').filter(Boolean));
+</script>
+<script>
 window.EPISODES = window.EPISODES || {};
 window.EPISODES.japan = {
   id: "japan",
@@ -5316,6 +5333,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
   if (!EP.ranks) EP.ranks = ["この講は完全マスター", "ニュースを語れるレベル", "背景がつかめてきた", "もう一度見ると定着する", "まずは通しで見てみよう"];
   const LETTERS = ["A", "B", "C", "D"];
   const STORE = "histvid-" + EP.id;
+  const AK = window.AudioKey, KEYS = window.AUDIO_KEYS || null; // 録音済み音声の一覧（build.py が作る）
 
   // ---------- helpers ----------
   const $ = (s, r = document) => r.querySelector(s);
@@ -5383,7 +5401,31 @@ window.mountPlayer = function (EP, onBack, onOpen) {
   if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
 
   function estimate(text) { return Math.max(1800, yomi(text).length * 135) / state.speed; }
+  // 録音済みのAI音声（audio/{key}.mp3）があればそれを流し、なければブラウザの読み上げ音声を使う
+  const recorded = (t) => (AK && KEYS && KEYS.has(AK.key(t)) ? "audio/" + AK.key(t) + ".mp3" : null);
+  const aud = new Audio(); aud.preload = "auto";
+  const prefetched = new Set();
+  function prefetch(t) {
+    const u = t && state.voiceOn && recorded(t);
+    if (!u || prefetched.has(u)) return; prefetched.add(u);
+    try { fetch(u).catch(() => {}); } catch (e) { /* ignore */ }
+  }
+  function playFile(url, est) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const fin = (ok) => { if (done) return; done = true; clearTimeout(t); aud.onended = aud.onerror = null; ok ? resolve() : reject(); };
+      const t = setTimeout(() => fin(true), Math.max(est * 3, 15000));
+      aud.onended = () => fin(true); aud.onerror = () => fin(false);
+      aud.defaultPlaybackRate = state.speed; aud.src = url; aud.playbackRate = state.speed; aud.preservesPitch = true;
+      const pr = aud.play(); if (pr && pr.catch) pr.catch(() => fin(false));
+    });
+  }
   function speak(text) {
+    const url = state.voiceOn ? recorded(text) : null;
+    if (url) return playFile(url, estimate(text)).catch(() => speakTTS(text));
+    return speakTTS(text);
+  }
+  function speakTTS(text) {
     return new Promise((resolve) => {
       const est = estimate(text);
       if (!voice) pickVoice();
@@ -5396,11 +5438,14 @@ window.mountPlayer = function (EP, onBack, onOpen) {
       synth.speak(u);
     });
   }
-  function hush() { if (synth) synth.cancel(); }
+  function hush() { if (synth) synth.cancel(); try { aud.pause(); } catch (e) { /* ignore */ } }
   // iPhone などでは、最初の読み上げをタップの中で始めないと音が出ないため、最初のタップで空の発話を流しておく
   let unlocked = false;
+  const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
   function unlock() {
-    if (unlocked || !synth) return; unlocked = true;
+    if (unlocked) return; unlocked = true;
+    if (KEYS) { try { aud.src = SILENT; const pr = aud.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* ignore */ } }
+    if (!synth) return;
     try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "ja-JP"; synth.speak(u); } catch (e) { /* ignore */ }
     if (!voice) pickVoice();
   }
@@ -5532,6 +5577,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
 
   // ---------- render ----------
   function chapterImg(ci) { const c = EP.chapters[ci]; return (c.scenes[0] || {}).img; }
+  function nextFirstLine() { const n = state.scenes[state.idx + 1]; return n ? narrationOf(n)[0] : null; }
   function narrationOf(sc) {
     if (sc.type === "intro") return sentences(EP.intro);
     if (sc.type === "chapter") { const c = EP.chapters[sc.ch]; return sentences(c.say || `第${sc.ch + 1}章。${c.era}、${c.region}。${c.title}。`); }
@@ -5618,6 +5664,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
     state.playing = true; state.started = true; $("#start").hidden = true; updateChrome(); state.anims.forEach((a) => a.play()); keepAwake(true);
     (async () => {
       const lines = [ok ? "正解！" : `ざんねん。正解は${LETTERS[q.answer]}、${q.choices[q.answer]}。`, ...sentences(q.exp)];
+      lines.forEach(prefetch);
       for (const s of lines) { if (my !== state.token) return; sub.textContent = disp(s); await speak(s); }
       if (my !== state.token) return;
       await wait(2200);
@@ -5678,6 +5725,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
     for (let k = state.sent; k < lines.length; k++) {
       if (my !== state.token) return;
       state.sent = k; sub.textContent = disp(lines[k]); revealPoints(k, lines.length);
+      prefetch(lines[k + 1] || (k === lines.length - 1 ? nextFirstLine() : null));
       await speak(lines[k]);
     }
     if (my !== state.token) return;
@@ -5763,11 +5811,11 @@ window.mountPlayer = function (EP, onBack, onOpen) {
   }
   function updateVoiceBtn() {
     const b = $("#voice"); if (!b) return;
-    const avail = !!(synth && voice);
+    const avail = !!KEYS || !!(synth && voice);
     b.textContent = avail ? (state.voiceOn ? "音声 ON" : "音声 OFF") : "音声なし";
     b.setAttribute("aria-pressed", String(avail && state.voiceOn));
     const note = $("#voiceNote");
-    if (note) note.textContent = avail ? "ナレーションはブラウザの読み上げ音声（" + voice.name.replace(/Microsoft |Google /, "") + "）で流れます。" : "この環境では日本語の読み上げ音声が見つかりません。字幕つきで自動再生します。";
+    if (note) note.textContent = KEYS ? "ナレーションはAI音声（Microsoft Nanami）で流れます。スマホはマナーモードを解除してください。" : avail ? "ナレーションはブラウザの読み上げ音声（" + voice.name.replace(/Microsoft |Google /, "") + "）で流れます。" : "この環境では日本語の読み上げ音声が見つかりません。字幕つきで自動再生します。";
   }
 
   // ---------- events ----------

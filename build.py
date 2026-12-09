@@ -2,7 +2,7 @@
 使い方:  python build.py
 index.html はダブルクリックだけで開ける（サーバー不要）。編集は player.* / images.js / lectures/n*.js / world.js / japan.js / home.html で行い、最後にこのスクリプトを実行する。
 """
-import sys
+import json, sys
 from pathlib import Path
 
 try:
@@ -157,6 +157,9 @@ def safe(js: str) -> str:
     return js.replace("</script", "<\\/script")
 
 
+_audio = sorted(f.stem for f in (here / "audio").glob("*.mp3")) if (here / "audio").exists() else []
+_keys = ("window.AUDIO_KEYS = new Set(" + json.dumps(" ".join(_audio)) + ".split(' ').filter(Boolean));") if _audio else ""
+AUDIO = "<script>\n" + safe(read("audio-key.js")) + "\n" + _keys + "\n</script>"
 LECTURES = "\n".join(f"<script>\n{safe(p.read_text(encoding='utf-8'))}\n</script>" for p in sorted((here / "lectures").glob("n*.js")))
 
 
@@ -191,6 +194,7 @@ page = f"""<!DOCTYPE html>
 {safe(read("world.js"))}
 </script>
 {LECTURES}
+{AUDIO}
 <script>
 {safe(read("japan.js"))}
 </script>

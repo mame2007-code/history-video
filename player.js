@@ -10,6 +10,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
   if (!EP.ranks) EP.ranks = ["この講は完全マスター", "ニュースを語れるレベル", "背景がつかめてきた", "もう一度見ると定着する", "まずは通しで見てみよう"];
   const LETTERS = ["A", "B", "C", "D"];
   const STORE = "histvid-" + EP.id;
+  const AK = window.AudioKey, KEYS = window.AUDIO_KEYS || null; // 録音済み音声の一覧（build.py が作る）
 
   // ---------- helpers ----------
   const $ = (s, r = document) => r.querySelector(s);
@@ -77,7 +78,31 @@ window.mountPlayer = function (EP, onBack, onOpen) {
   if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
 
   function estimate(text) { return Math.max(1800, yomi(text).length * 135) / state.speed; }
+  // 録音済みのAI音声（audio/{key}.mp3）があればそれを流し、なければブラウザの読み上げ音声を使う
+  const recorded = (t) => (AK && KEYS && KEYS.has(AK.key(t)) ? "audio/" + AK.key(t) + ".mp3" : null);
+  const aud = new Audio(); aud.preload = "auto";
+  const prefetched = new Set();
+  function prefetch(t) {
+    const u = t && state.voiceOn && recorded(t);
+    if (!u || prefetched.has(u)) return; prefetched.add(u);
+    try { fetch(u).catch(() => {}); } catch (e) { /* ignore */ }
+  }
+  function playFile(url, est) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const fin = (ok) => { if (done) return; done = true; clearTimeout(t); aud.onended = aud.onerror = null; ok ? resolve() : reject(); };
+      const t = setTimeout(() => fin(true), Math.max(est * 3, 15000));
+      aud.onended = () => fin(true); aud.onerror = () => fin(false);
+      aud.defaultPlaybackRate = state.speed; aud.src = url; aud.playbackRate = state.speed; aud.preservesPitch = true;
+      const pr = aud.play(); if (pr && pr.catch) pr.catch(() => fin(false));
+    });
+  }
   function speak(text) {
+    const url = state.voiceOn ? recorded(text) : null;
+    if (url) return playFile(url, estimate(text)).catch(() => speakTTS(text));
+    return speakTTS(text);
+  }
+  function speakTTS(text) {
     return new Promise((resolve) => {
       const est = estimate(text);
       if (!voice) pickVoice();
@@ -90,11 +115,14 @@ window.mountPlayer = function (EP, onBack, onOpen) {
       synth.speak(u);
     });
   }
-  function hush() { if (synth) synth.cancel(); }
+  function hush() { if (synth) synth.cancel(); try { aud.pause(); } catch (e) { /* ignore */ } }
   // iPhone などでは、最初の読み上げをタップの中で始めないと音が出ないため、最初のタップで空の発話を流しておく
   let unlocked = false;
+  const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
   function unlock() {
-    if (unlocked || !synth) return; unlocked = true;
+    if (unlocked) return; unlocked = true;
+    if (KEYS) { try { aud.src = SILENT; const pr = aud.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* ignore */ } }
+    if (!synth) return;
     try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "ja-JP"; synth.speak(u); } catch (e) { /* ignore */ }
     if (!voice) pickVoice();
   }
@@ -226,6 +254,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
 
   // ---------- render ----------
   function chapterImg(ci) { const c = EP.chapters[ci]; return (c.scenes[0] || {}).img; }
+  function nextFirstLine() { const n = state.scenes[state.idx + 1]; return n ? narrationOf(n)[0] : null; }
   function narrationOf(sc) {
     if (sc.type === "intro") return sentences(EP.intro);
     if (sc.type === "chapter") { const c = EP.chapters[sc.ch]; return sentences(c.say || `第${sc.ch + 1}章。${c.era}、${c.region}。${c.title}。`); }
@@ -312,6 +341,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
     state.playing = true; state.started = true; $("#start").hidden = true; updateChrome(); state.anims.forEach((a) => a.play()); keepAwake(true);
     (async () => {
       const lines = [ok ? "正解！" : `ざんねん。正解は${LETTERS[q.answer]}、${q.choices[q.answer]}。`, ...sentences(q.exp)];
+      lines.forEach(prefetch);
       for (const s of lines) { if (my !== state.token) return; sub.textContent = disp(s); await speak(s); }
       if (my !== state.token) return;
       await wait(2200);
@@ -372,6 +402,7 @@ window.mountPlayer = function (EP, onBack, onOpen) {
     for (let k = state.sent; k < lines.length; k++) {
       if (my !== state.token) return;
       state.sent = k; sub.textContent = disp(lines[k]); revealPoints(k, lines.length);
+      prefetch(lines[k + 1] || (k === lines.length - 1 ? nextFirstLine() : null));
       await speak(lines[k]);
     }
     if (my !== state.token) return;
@@ -457,11 +488,11 @@ window.mountPlayer = function (EP, onBack, onOpen) {
   }
   function updateVoiceBtn() {
     const b = $("#voice"); if (!b) return;
-    const avail = !!(synth && voice);
+    const avail = !!KEYS || !!(synth && voice);
     b.textContent = avail ? (state.voiceOn ? "音声 ON" : "音声 OFF") : "音声なし";
     b.setAttribute("aria-pressed", String(avail && state.voiceOn));
     const note = $("#voiceNote");
-    if (note) note.textContent = avail ? "ナレーションはブラウザの読み上げ音声（" + voice.name.replace(/Microsoft |Google /, "") + "）で流れます。" : "この環境では日本語の読み上げ音声が見つかりません。字幕つきで自動再生します。";
+    if (note) note.textContent = KEYS ? "ナレーションはAI音声（Microsoft Nanami）で流れます。スマホはマナーモードを解除してください。" : avail ? "ナレーションはブラウザの読み上げ音声（" + voice.name.replace(/Microsoft |Google /, "") + "）で流れます。" : "この環境では日本語の読み上げ音声が見つかりません。字幕つきで自動再生します。";
   }
 
   // ---------- events ----------
